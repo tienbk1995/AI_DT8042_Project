@@ -1,0 +1,28 @@
+AI_Poker/
+│
+├── main_agent.py
+│
+├── hand_evaluator.py       # Member 1
+├── probability.py          # Member 1
+│
+├── draw_strategy.py        # Member 2
+│
+├── betting_strategy.py     # Member 3
+├── opponent_model.py       # Member 3
+├── learning_agent.py       # Member 3
+│
+├── PokerGame.py            # Existing framework
+├── Client.py               # Existing framework
+│
+├── tests/
+│   ├── test_hands.py
+│   ├── test_drawing.py
+│   ├── test_betting.py
+│   └── test_integration.py
+│
+├── experiments/
+│   ├── simulation.py
+│   └── results.csv
+│
+└── report/
+    └── final_report.pdf
