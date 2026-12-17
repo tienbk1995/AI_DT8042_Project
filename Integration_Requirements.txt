@@ -1,0 +1,10 @@
+Member 1 – Hand evaluator
+evaluate_hand(cards) -> hand_strength
+
+
+Member 2 – Card exchange
+select_cards_to_discard(cards) -> discard_indices
+
+
+Member 3 – Betting strategy
+choose_action(game_state, hand_strength) -> action
