@@ -48,7 +48,7 @@ Open a second terminal:
 
 ```powershell
 cd PokerClientRandom
-python Poker.py
+python PokerGame.py Client
 ```
 
 ## 5. Start Python Client 2
@@ -57,7 +57,7 @@ Open a third terminal in the same project directory:
 
 ```powershell
 cd PokerClientRandom
-python Poker.py
+python PokerGame.py ClientAI
 ```
 
 Both clients can run from the same codebase. No separate Client2.py is required.
