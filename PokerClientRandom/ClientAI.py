@@ -1,6 +1,8 @@
 import socket
 import random
 import ClientBase
+from AI.opponent_model import OpponentModel
+import AI.betting_strategy as betting_strategy
 
 # IP address and port
 TCP_IP = '127.0.0.1'
@@ -10,6 +12,9 @@ BUFFER_SIZE = 1024
 # Agent
 POKER_CLIENT_NAME = 'AI_Client'
 CURRENT_HAND = []
+
+# Agent enhancement
+opponent_model = OpponentModel()
 
 class pokerGames(object):
     def __init__(self):
@@ -80,18 +85,38 @@ def queryOpenAction(_minimumPotAfterOpen, _playersCurrentBet, _playersRemainingC
 '''
 def queryCallRaiseAction(_maximumBet, _minimumAmountToRaiseTo, _playersCurrentBet, _playersRemainingChips):
     print("Player requested to choose a call/raise action.")
-    # Random Open Action
-    def chooseRaiseOrFold():
-        if  _playersCurrentBet + _playersRemainingChips > _minimumAmountToRaiseTo:
-            return ClientBase.BettingAnswer.ACTION_RAISE,  (random.randint(0, 10) + _minimumAmountToRaiseTo) if _playersCurrentBet+ _playersRemainingChips + 10 > _minimumAmountToRaiseTo else _minimumAmountToRaiseTo
-        else:
-            return ClientBase.BettingAnswer.ACTION_FOLD
-    return {
-        0: ClientBase.BettingAnswer.ACTION_FOLD,
-        #1: ClientBase.BettingAnswer.ACTION_ALLIN,
-        1: ClientBase.BettingAnswer.ACTION_FOLD,
-        2: ClientBase.BettingAnswer.ACTION_CALL if _playersCurrentBet + _playersRemainingChips > _maximumBet else ClientBase.BettingAnswer.ACTION_FOLD
-    }.get(random.randint(0, 3), chooseRaiseOrFold())
+    # intialize game state
+    game_state = {
+        "maximum_bet": _maximumBet,
+        "minimum_raise_to": _minimumAmountToRaiseTo,
+        "current_bet": _playersCurrentBet,
+        "remaining_chips": _playersRemainingChips
+    }
+
+    # Temporary hand-strength value.
+    # Replace this with hand_evaluator output later.
+    hand_strength = 0.60
+
+    # Retrieve all tracked opponents
+    opponent_names = list(opponent_model.opponents.keys())
+
+    if opponent_names:
+        opponent_name = opponent_names[0]
+    else:
+        opponent_name = None
+
+    if opponent_name is None:
+        return ClientBase.BettingAnswer.ACTION_CALL \
+            if _playersCurrentBet + _playersRemainingChips >= _maximumBet \
+            else ClientBase.BettingAnswer.ACTION_FOLD
+
+
+    return betting_strategy.decide_call_raise_action(
+        game_state,
+        hand_strength,
+        opponent_model,
+        opponent_names
+    )
 
 '''
 * Modify queryCardsToThrow() and add your strategy to throw cards
@@ -153,6 +178,7 @@ def infoForcedBet(_playerName, _forcedBet):
 '''
 def infoPlayerOpen(_playerName, _openBet):
     print("Player "+ _playerName + " opened, has put "+ _openBet +" chips into the pot.")
+    opponent_model.record_action(_playerName, "open")
 
 '''
 * Called when a player checks.
@@ -160,6 +186,7 @@ def infoPlayerOpen(_playerName, _openBet):
 '''
 def infoPlayerCheck(_playerName):
     print("Player "+ _playerName +" checked.")
+    opponent_model.record_action(_playerName, "check")
 
 '''
 * Called when a player raises.
@@ -168,6 +195,7 @@ def infoPlayerCheck(_playerName):
 '''
 def infoPlayerRise(_playerName, _amountRaisedTo):
     print("Player "+_playerName +" raised to "+ _amountRaisedTo+ " chips.")
+    opponent_model.record_action(_playerName, "raise")
 
 '''
 * Called when a player calls.
@@ -175,6 +203,7 @@ def infoPlayerRise(_playerName, _amountRaisedTo):
 '''
 def infoPlayerCall(_playerName):
     print("Player "+_playerName +" called.")
+    opponent_model.record_action(_playerName, "call")
 
 '''
 * Called when a player folds.
@@ -182,6 +211,7 @@ def infoPlayerCall(_playerName):
 '''
 def infoPlayerFold(_playerName):
     print("Player "+ _playerName +" folded.")
+    opponent_model.record_action(_playerName, "fold")
 
 '''
 * Called when a player goes all-in.
@@ -190,6 +220,7 @@ def infoPlayerFold(_playerName):
 '''
 def infoPlayerAllIn(_playerName, _allInChipCount):
     print("Player "+_playerName +" goes all-in with a pot of "+_allInChipCount+" chips.")
+    opponent_model.record_action(_playerName, "all_in")
 
 '''
 * Called when a player has exchanged (thrown away and drawn new) cards.
@@ -198,6 +229,7 @@ def infoPlayerAllIn(_playerName, _allInChipCount):
 '''
 def infoPlayerDraw(_playerName, _cardCount):
     print("Player "+ _playerName + " exchanged "+ _cardCount +" cards.")
+    opponent_model.record_action(_playerName, "draw")
 
 '''
 * Called during the showdown when a player shows his hand.

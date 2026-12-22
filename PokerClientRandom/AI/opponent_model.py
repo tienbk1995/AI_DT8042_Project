@@ -1,14 +1,48 @@
 # Member 3 - Tien
+'''
+This class models the behavior of opponents in a poker game.
+Input: Player name and action taken by the player.
+Output: Statistics of the player's actions, including the frequency of each action taken.
+'''
 class OpponentModel:
 
     def __init__(self):
-        pass
+        self.opponents = {}
+        self.actionlist = ["open", "raise", "call", "check", "fold", "all_in", "draw"]
 
-    def record_action(self, player, action):
-        pass
+    def _initialize_player(self, player_name):
+        """Create statistics for a new opponent."""
+        if player_name not in self.opponents:
+            self.opponents[player_name] = {
+                "open": 0,
+                "raise": 0,
+                "call": 0,
+                "check": 0,
+                "fold": 0,
+                "all_in": 0,
+                "draw": 0,
+                "total_actions": 0
+            }
 
-    def get_statistics(self, player):
-        pass
+    def record_action(self, player_name, action):
+        """Record an opponent's action."""
+        self._initialize_player(player_name)
+        if action not in self.opponents[player_name]:
+            print(f"Warning: Action '{action}' is not recognized for player '{player_name}'.")
+            return
+        if action in self.opponents[player_name]:
+            self.opponents[player_name][action] += 1
+            self.opponents[player_name]["total_actions"] += 1
 
+    def get_statistics(self, player_name):
+        """Get the statistics for a specific opponent."""
+        self._initialize_player(player_name)
+        stats = self.opponents[player_name].copy()
+        total = stats["total_actions"]
+        if total > 0:
+            for action in self.actionlist:
+                stats[action] = stats[action] / total
+        return stats
+    
     def reset_round(self):
         pass
