@@ -1,0 +1,103 @@
+<mxfile host="Electron" agent="ChatGPT">
+  <diagram id="poker-swa" name="Poker Agent SWA">
+    <mxGraphModel dx="1776" dy="1079" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" value="Five-Card Draw Poker Agent — Software Architecture" vertex="1">
+          <mxGeometry height="40" width="850" x="330" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="server" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=15;fontStyle=1;" value="Poker Server&lt;div&gt;(game engine / authoritative state)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="360" x="570" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="protocol" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="Client communication adapter&lt;div&gt;PokerGame.py / ClientBase.py&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;• r&lt;/span&gt;eceive request&amp;nbsp;&lt;/div&gt;&lt;div&gt;• parse observation&amp;nbsp;&lt;/div&gt;&lt;div&gt;• send response&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="420" x="540" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="main" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;fontStyle=1;" value="main_agent.py — Agent Orchestrator&lt;div&gt;Build decision context&amp;nbsp;&lt;/div&gt;&lt;div&gt;• select decision path&amp;nbsp;&lt;/div&gt;&lt;div&gt;• coordinate modules&lt;/div&gt;&lt;div&gt;Return one valid action to communication adapter&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="500" x="500" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="hand" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" value="hand_evaluator.py&lt;div&gt;Input: five cards&lt;/div&gt;&lt;div&gt;Output: hand category / strength&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="250" x="90" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="prob" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" value="probability.py&lt;div&gt;Input: cards + hand information&lt;/div&gt;&lt;div&gt;Output: probability estimates&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="250" x="390" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="opp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" value="opponent_model.py&lt;div&gt;Input: observed opponent actions&lt;/div&gt;&lt;div&gt;Output: opponent statistics / tendencies&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="250" x="690" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="draw" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" value="draw_strategy.py&lt;div&gt;Input: current hand + evaluation&lt;/div&gt;&lt;div&gt;Output: cards to discard&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="250" x="990" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="bet" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" value="betting_strategy.py&lt;div&gt;Input: game state + hand strength + opponent stats&lt;/div&gt;&lt;div&gt;Output: check / open / fold / call / raise / all-in&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="290" x="1290" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="learn" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="learning_agent.py&lt;div&gt;Input: state + action + outcome&lt;/div&gt;&lt;div&gt;Output: updated learning information&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="300" x="560" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="memory" parent="1" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" value="Historical data / model parameters&lt;div&gt;(opponent statistics and learned values)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="75" width="300" x="930" y="765" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Design boundary: the server owns the game rules and authoritative state. The agent modules only analyse observations and propose actions. The orchestrator coordinates them; the communication adapter handles the protocol." vertex="1">
+          <mxGeometry height="115" width="390" x="70" y="735" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="server" style="endArrow=block;html=1;rounded=0;strokeWidth=2;entryX=0.405;entryY=0.012;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.391;exitY=0.983;exitDx=0;exitDy=0;exitPerimeter=0;" target="protocol" value="request / observation">
+          <mxGeometry relative="1" x="0.0394" as="geometry">
+            <Array as="points" />
+            <mxPoint x="710" y="170" as="sourcePoint" />
+            <mxPoint x="710.94" y="210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="protocol" style="endArrow=block;html=1;rounded=0;strokeWidth=2;" target="main" value="parsed game context">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="protocol" style="endArrow=block;html=1;rounded=0;strokeWidth=2;dashed=1;entryX=0.75;entryY=1;entryDx=0;entryDy=0;exitX=0.713;exitY=-0.009;exitDx=0;exitDy=0;exitPerimeter=0;" target="server" value="response action">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="810" y="212.43" as="sourcePoint" />
+            <mxPoint x="804.6" y="170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="main" style="endArrow=block;html=1;" target="hand" value="cards">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="main" style="endArrow=block;html=1;" target="prob" value="cards + hand info">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="main" style="endArrow=block;html=1;" target="opp" value="opponent actions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="main" style="endArrow=block;html=1;" target="draw" value="hand + evaluation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="main" style="endArrow=block;html=1;" target="bet" value="state + strength + stats">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="hand" style="endArrow=block;html=1;dashed=1;" target="main" value="hand strength">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="prob" style="endArrow=block;html=1;dashed=1;" target="main" value="probability estimates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="opp" style="endArrow=block;html=1;dashed=1;" target="main" value="opponent statistics">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="draw" style="endArrow=block;html=1;dashed=1;" target="main" value="discard selection">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="bet" style="endArrow=block;html=1;dashed=1;" target="main" value="betting action">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="main" style="endArrow=block;html=1;" value="state / action / outcome">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="learn" style="endArrow=block;html=1;" target="memory" value="update learned data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="memory" style="endArrow=block;html=1;dashed=1;" target="opp" value="historical statistics">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
