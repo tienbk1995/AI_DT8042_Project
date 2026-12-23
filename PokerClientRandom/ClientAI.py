@@ -121,7 +121,7 @@ def queryCallRaiseAction(_maximumBet, _minimumAmountToRaiseTo, _playersCurrentBe
         game_state,
         hand_strength,
         opponent_model,
-        opponent_names
+        opponent_name
     )
 
 '''

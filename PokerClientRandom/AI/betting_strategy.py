@@ -4,8 +4,8 @@ This class models betting strategies in a poker game.
 Input: Game state, Hand strength, and opponent statistics.
 Output: Betting decision ['fold', 'check', 'call', 'raise', 'all_in', 'draw', 'open'] based on the current game state and opponent behavior.
 '''
-from PokerClientRandom import ClientBase
-from PokerClientRandom.AI import opponent_model
+import ClientBase
+from . import opponent_model
 
 # Strategy configuration
 # Opening strategy configuration
