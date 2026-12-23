@@ -50,6 +50,12 @@ def queryPlayerName(_name):
 '''
 def queryOpenAction(_minimumPotAfterOpen, _playersCurrentBet, _playersRemainingChips):
     print("Player requested to choose an opening action.")
+    # Initialize game state
+    game_state = {
+        "minimum_Pot_After_Open": _minimumPotAfterOpen,
+        "current_bet": _playersCurrentBet,
+        "remaining_chips": _playersRemainingChips
+    }
 
     # Random Open Action
     def chooseOpenOrCheck():

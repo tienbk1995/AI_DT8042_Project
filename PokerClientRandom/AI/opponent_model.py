@@ -41,8 +41,61 @@ class OpponentModel:
         total = stats["total_actions"]
         if total > 0:
             for action in self.actionlist:
-                stats[action] = stats[action] / total
+                stats[action + '_rate'] = stats[action] / total
         return stats
     
-    def reset_round(self):
-        pass
+    # Bayesian probability calculation for opponent behavior
+    def _bayesian_probability(
+        self,
+        positive_count,
+        negative_count,
+        alpha=1,
+        beta=1
+    ):
+        """Calculate the Beta-Binomial posterior mean."""
+
+        return (
+            alpha + positive_count
+        ) / (
+            alpha + beta + positive_count + negative_count
+        )
+
+
+    def get_open_probability(
+        self,
+        player_name,
+    ):
+        stats = self.get_statistics(player_name)
+
+        return self._bayesian_probability(
+            stats["open_rate"],
+            stats["check_rate"]
+        )
+
+    def get_aggression_probability(
+        self,
+        player_name,
+    ):
+        stats = self.get_statistics(player_name)
+
+        return self._bayesian_probability(
+            stats["raise_rate"],
+            stats["call_rate"]
+        )
+
+    def get_fold_probability(
+        self,
+        player_name,
+    ):
+        stats = self.get_statistics(player_name)
+
+        return self._bayesian_probability(
+            stats["fold_rate"],
+            stats["call_rate"]
+        )
+
+    def get_all_statistics(self):
+        return {
+            player: self.get_statistics(player)
+            for player in self.opponents
+        }
