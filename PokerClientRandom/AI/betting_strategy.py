@@ -4,6 +4,8 @@ This class models betting strategies in a poker game.
 Input: Game state, Hand strength, and opponent statistics.
 Output: Betting decision ['fold', 'check', 'call', 'raise', 'all_in', 'draw', 'open'] based on the current game state and opponent behavior.
 '''
+import random
+
 import ClientBase
 from . import opponent_model
 
@@ -11,12 +13,10 @@ from . import opponent_model
 # Opening strategy configuration
 OPENING_AGGRESSIVE = {
     "open": 0.65,
-    "check": 0.65
 }
 
 OPENING_PASSIVE = {
     "open": 0.45,
-    "check": 0.45
 }
 
 AGGRESSIVE_OPPONENT = {
@@ -99,6 +99,10 @@ def decide_call_raise_action(game_state, hand_strength, opponent_model, opponent
 
         return ClientBase.BettingAnswer.ACTION_CALL
 
+    if hand_strength >= call_threshold and not can_call:
+        # All-in if not enough chips to call
+        return ClientBase.BettingAnswer.ACTION_ALL_IN
+
     # Weak hand or insufficient chips
     return ClientBase.BettingAnswer.ACTION_FOLD
 
@@ -125,29 +129,27 @@ def decide_open_check_action(game_state, hand_strength, opponent_model, opponent
     # 4. Set decision thresholds
     if opponent_open_frequency:
         open_threshold = OPENING_AGGRESSIVE["open"]
-        check_threshold = OPENING_AGGRESSIVE["check"]
     else:
         open_threshold = OPENING_PASSIVE["open"]
-        check_threshold = OPENING_PASSIVE["check"]
 
     # 5. Check whether opening is affordable
-    can_open = total_chips + 10 >= minimum_pot_after_open
+    can_open = total_chips >= minimum_pot_after_open
+
+    # 6. Check the possible amount to open
+    minimum_to_open = minimum_pot_after_open + random.randint(0, 10)  \
+                        if total_chips + 10 >= minimum_pot_after_open \
+                        else minimum_pot_after_open
 
     # Strong hand: open if possible
     if hand_strength >= open_threshold and can_open:
 
         # Open to the minimum legal amount
-        open_amount = minimum_raise_to
+        open_amount = minimum_to_open
 
         return (
-            ClientBase.BettingAnswer.ACTION_RAISE,
+            ClientBase.BettingAnswer.ACTION_OPEN,
             open_amount
         )
 
-    # Medium/strong hand: check if possible
-    if hand_strength >= check_threshold:
-
-        return ClientBase.BettingAnswer.ACTION_CHECK
-
-    # Weak hand or insufficient chips
-    return ClientBase.BettingAnswer.ACTION_FOLD
+    # Medium/weak hand: check to pass
+    return ClientBase.BettingAnswer.ACTION_CHECK

@@ -57,18 +57,24 @@ def queryOpenAction(_minimumPotAfterOpen, _playersCurrentBet, _playersRemainingC
         "remaining_chips": _playersRemainingChips
     }
 
-    # Random Open Action
-    def chooseOpenOrCheck():
-        if _playersCurrentBet + _playersRemainingChips > _minimumPotAfterOpen:
-            #return ClientBase.BettingAnswer.ACTION_OPEN,  iOpenBet
-            return ClientBase.BettingAnswer.ACTION_OPEN,  (random.randint(0, 10) + _minimumPotAfterOpen) if _playersCurrentBet + _playersRemainingChips + 10> _minimumPotAfterOpen else _minimumPotAfterOpen
-        else:
-            return ClientBase.BettingAnswer.ACTION_CHECK
+    # Temporary hand-strength value.
+    # Replace this with hand_evaluator output later.
+    hand_strength = 0.60
 
-    return {
-        0: ClientBase.BettingAnswer.ACTION_CHECK,
-        1: ClientBase.BettingAnswer.ACTION_CHECK,
-    }.get(random.randint(0, 2), chooseOpenOrCheck())
+    # Retrieve all tracked opponents
+    opponent_names = list(opponent_model.opponents.keys())
+
+    if opponent_names:
+        opponent_name = opponent_names[0]
+    else:
+        opponent_name = None
+
+    return betting_strategy.decide_open_check_action(
+        game_state,
+        hand_strength,
+        opponent_model,
+        opponent_name
+    )
 
 '''
 * Modify queryCallRaiseAction() and add your strategy here
