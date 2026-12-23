@@ -4,9 +4,32 @@ This class models betting strategies in a poker game.
 Input: Game state, Hand strength, and opponent statistics.
 Output: Betting decision ['fold', 'check', 'call', 'raise', 'all_in', 'draw', 'open'] based on the current game state and opponent behavior.
 '''
-import ClientBase
+from PokerClientRandom import ClientBase
+from PokerClientRandom.AI import opponent_model
 
+# Strategy configuration
+# Opening strategy configuration
+OPENING_AGGRESSIVE = {
+    "open": 0.65,
+    "check": 0.65
+}
 
+OPENING_PASSIVE = {
+    "open": 0.45,
+    "check": 0.45
+}
+
+AGGRESSIVE_OPPONENT = {
+    "call_threshold": 0.65,
+    "raise_threshold": 0.85
+}
+
+PASSIVE_OPPONENT = {
+    "call_threshold": 0.45,
+    "raise_threshold": 0.70
+}
+
+# Decision-making function
 def decide_call_raise_action(game_state, hand_strength, opponent_model, opponent_name):
     """
     Decide whether to fold, call, or raise.
@@ -38,21 +61,21 @@ def decide_call_raise_action(game_state, hand_strength, opponent_model, opponent
 
     total_chips = current_bet + remaining_chips
 
-    # 2. Retrieve opponent statistics
-    opponent_stats = opponent_model.get_statistics(opponent_name)
-    raise_rate = opponent_stats.get("raise_rate", 0.0)
-    call_rate = opponent_stats.get("call_rate", 0.0)
+    # 2. Retrieve opponent aggression probability
+    aggression_probability = (
+        opponent_model.get_aggression_probability(opponent_name)
+    )
 
     # 3. Estimate opponent aggression
-    opponent_aggressive = raise_rate > 0.30
+    opponent_aggressive = aggression_probability >= 0.60
 
     # 4. Set decision thresholds
     if opponent_aggressive:
-        call_threshold = 0.65
-        raise_threshold = 0.85
+        call_threshold = AGGRESSIVE_OPPONENT["call_threshold"]
+        raise_threshold = AGGRESSIVE_OPPONENT["raise_threshold"]
     else:
-        call_threshold = 0.45
-        raise_threshold = 0.70
+        call_threshold = PASSIVE_OPPONENT["call_threshold"]
+        raise_threshold = PASSIVE_OPPONENT["raise_threshold"]
 
     # 5. Check whether calling is affordable
     can_call = total_chips >= maximum_bet
@@ -75,6 +98,56 @@ def decide_call_raise_action(game_state, hand_strength, opponent_model, opponent
     if hand_strength >= call_threshold and can_call:
 
         return ClientBase.BettingAnswer.ACTION_CALL
+
+    # Weak hand or insufficient chips
+    return ClientBase.BettingAnswer.ACTION_FOLD
+
+
+def decide_open_check_action(game_state, hand_strength, opponent_model, opponent_name):
+    '''
+    Decide whether to open or check.
+    '''
+    # 1. Extract game information
+    minimum_pot_after_open = game_state["minimum_Pot_After_Open"]
+    current_bet = game_state["current_bet"]
+    remaining_chips = game_state["remaining_chips"]
+
+    total_chips = current_bet + remaining_chips
+
+    # 2. Retrieve opponent opening statistics
+    open_probability = (
+        opponent_model.get_open_probability(opponent_name)
+    )
+
+    # 3. Estimate opponent open aggression
+    opponent_open_frequency = open_probability >= 0.60
+
+    # 4. Set decision thresholds
+    if opponent_open_frequency:
+        open_threshold = OPENING_AGGRESSIVE["open"]
+        check_threshold = OPENING_AGGRESSIVE["check"]
+    else:
+        open_threshold = OPENING_PASSIVE["open"]
+        check_threshold = OPENING_PASSIVE["check"]
+
+    # 5. Check whether opening is affordable
+    can_open = total_chips + 10 >= minimum_pot_after_open
+
+    # Strong hand: open if possible
+    if hand_strength >= open_threshold and can_open:
+
+        # Open to the minimum legal amount
+        open_amount = minimum_raise_to
+
+        return (
+            ClientBase.BettingAnswer.ACTION_RAISE,
+            open_amount
+        )
+
+    # Medium/strong hand: check if possible
+    if hand_strength >= check_threshold:
+
+        return ClientBase.BettingAnswer.ACTION_CHECK
 
     # Weak hand or insufficient chips
     return ClientBase.BettingAnswer.ACTION_FOLD
