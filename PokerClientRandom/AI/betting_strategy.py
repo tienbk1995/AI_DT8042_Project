@@ -20,13 +20,15 @@ OPENING_PASSIVE = {
 }
 
 AGGRESSIVE_OPPONENT = {
-    "call_threshold": 0.65,
-    "raise_threshold": 0.85
+    "call_threshold": 0.60,
+    "raise_threshold": 0.80,
+    "all_in": 0.95
 }
 
 PASSIVE_OPPONENT = {
     "call_threshold": 0.45,
-    "raise_threshold": 0.70
+    "raise_threshold": 0.70,
+    "all_in": 0.95
 }
 
 # Decision-making function
@@ -73,9 +75,11 @@ def decide_call_raise_action(game_state={}, hand_strength=0.0, opponent_model=No
     if opponent_aggressive:
         call_threshold = AGGRESSIVE_OPPONENT["call_threshold"]
         raise_threshold = AGGRESSIVE_OPPONENT["raise_threshold"]
+        all_in_threshold = AGGRESSIVE_OPPONENT["all_in"]
     else:
         call_threshold = PASSIVE_OPPONENT["call_threshold"]
         raise_threshold = PASSIVE_OPPONENT["raise_threshold"]
+        all_in_threshold = PASSIVE_OPPONENT["all_in"]
 
     # 5. Check whether calling is affordable
     can_call = total_chips >= maximum_bet
@@ -99,8 +103,9 @@ def decide_call_raise_action(game_state={}, hand_strength=0.0, opponent_model=No
 
         return ClientBase.BettingAnswer.ACTION_CALL
 
-    if hand_strength >= call_threshold and not can_call:
-        # All-in if not enough chips to call
+    # Cannot afford to call, but hand is strong enough to go all-in
+    if hand_strength >= all_in_threshold and not can_call:
+
         return ClientBase.BettingAnswer.ACTION_ALL_IN
 
     # Weak hand or insufficient chips
