@@ -2,14 +2,13 @@
 
 import os
 
-from AI.opponent_model import OpponentModel
-from PokerClientRandom.AI import opponent_model
+from .opponent_model import OpponentModel
 
 class LearningAgent:
     """
     A learning agent that uses an opponent model to make decisions in a poker game.
     """
-    def __init__(self, data_file="opponent_stats.json"):
+    def __init__(self, data_file="data//opponent_stats.json"):
         self.opponent_model = OpponentModel()
         # Load historical opponent statistics from a file if it exists
         self.data_file = os.path.join(

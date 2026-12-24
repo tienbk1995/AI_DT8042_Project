@@ -32,7 +32,7 @@ PASSIVE_OPPONENT = {
 }
 
 # Decision-making function
-def decide_call_raise_action(game_state={}, hand_strength=0.0, opponent_model=None, opponent_name=None):
+def decide_call_raise_action(game_state={}, hand_strength=0.0, opponent_model=None, opponent_names=None):
     """
     Decide whether to fold, call, or raise.
 
@@ -63,12 +63,22 @@ def decide_call_raise_action(game_state={}, hand_strength=0.0, opponent_model=No
 
     total_chips = current_bet + remaining_chips
 
-    # 2. Retrieve opponent aggression probability
-    aggression_probability = (
-        opponent_model.get_aggression_probability(opponent_name)
-    )
+    # 2. Estimate overall opponent aggression
+    if opponent_names:
+        aggression_probabilities = [
+            opponent_model.get_aggression_probability(name)
+            for name in opponent_names
+        ]
 
-    # 3. Estimate opponent aggression
+        aggression_probability = (
+            sum(aggression_probabilities)
+            / len(aggression_probabilities)
+        )
+    else:
+        # Neutral prior when no opponent history is available
+        aggression_probability = 0.5
+
+    # 3. Determine opponent aggression
     opponent_aggressive = aggression_probability >= 0.60
 
     # 4. Set decision thresholds
@@ -113,7 +123,7 @@ def decide_call_raise_action(game_state={}, hand_strength=0.0, opponent_model=No
 
 
 
-def decide_open_check_action(game_state={}, hand_strength=0.0, opponent_model=None, opponent_name=None):
+def decide_open_check_action(game_state={}, hand_strength=0.0, opponent_model=None, opponent_names=None):
     '''
     Decide whether to open or check.
     '''
@@ -124,13 +134,23 @@ def decide_open_check_action(game_state={}, hand_strength=0.0, opponent_model=No
 
     total_chips = current_bet + remaining_chips
 
-    # 2. Retrieve opponent opening statistics
-    open_probability = (
-        opponent_model.get_open_probability(opponent_name)
-    )
+    # 2. Estimate overall opponent aggression
+    if opponent_names:
+        open_probabilities = [
+            opponent_model.get_open_probability(name)
+            for name in opponent_names
+        ]
 
-    # 3. Estimate opponent open aggression
-    opponent_open_frequency = open_probability >= 0.60
+        open_probabilities = (
+            sum(open_probabilities)
+            / len(open_probabilities)
+        )
+    else:
+        # Neutral prior when no opponent history is available
+        open_probabilities = 0.5
+
+    # 3. Determine opponent aggression
+    opponent_open_frequency = open_probabilities >= 0.60
 
     # 4. Set decision thresholds
     if opponent_open_frequency:

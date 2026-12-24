@@ -5,10 +5,10 @@ import os
 agent = LearningAgent()
 
 # Simulate opponent actions
-agent.observe_action("Player1", "raise")
-agent.observe_action("Player1", "raise")
-agent.observe_action("Player1", "call")
-agent.observe_action("Player1", "fold")
+agent.observe_opponent_action("Player1", "raise")
+agent.observe_opponent_action("Player1", "raise")
+agent.observe_opponent_action("Player1", "call")
+agent.observe_opponent_action("Player1", "fold")
 
 # Check learned statistics
 print("Before saving:")
