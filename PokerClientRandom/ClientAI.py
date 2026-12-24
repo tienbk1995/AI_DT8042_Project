@@ -52,7 +52,7 @@ def queryOpenAction(_minimumPotAfterOpen, _playersCurrentBet, _playersRemainingC
     print("Player requested to choose an opening action.")
     # Initialize game state
     game_state = {
-        "minimum_Pot_After_Open": _minimumPotAfterOpen,
+        "minimum_pot_after_open": _minimumPotAfterOpen,
         "current_bet": _playersCurrentBet,
         "remaining_chips": _playersRemainingChips
     }

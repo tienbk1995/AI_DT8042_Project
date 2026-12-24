@@ -30,7 +30,7 @@ PASSIVE_OPPONENT = {
 }
 
 # Decision-making function
-def decide_call_raise_action(game_state, hand_strength, opponent_model, opponent_name):
+def decide_call_raise_action(game_state={}, hand_strength=0.0, opponent_model=None, opponent_name=None):
     """
     Decide whether to fold, call, or raise.
 
@@ -107,12 +107,13 @@ def decide_call_raise_action(game_state, hand_strength, opponent_model, opponent
     return ClientBase.BettingAnswer.ACTION_FOLD
 
 
-def decide_open_check_action(game_state, hand_strength, opponent_model, opponent_name):
+
+def decide_open_check_action(game_state={}, hand_strength=0.0, opponent_model=None, opponent_name=None):
     '''
     Decide whether to open or check.
     '''
     # 1. Extract game information
-    minimum_pot_after_open = game_state["minimum_Pot_After_Open"]
+    minimum_pot_after_open = game_state["minimum_pot_after_open"]
     current_bet = game_state["current_bet"]
     remaining_chips = game_state["remaining_chips"]
 

@@ -1,9 +1,17 @@
 {
+    "python.defaultInterpreterPath": "C:\\Users\\Tien Phan\\.local\\bin\\python3.14.exe",
     "python-envs.pythonProjects": [
         {
             "path": "pokerclientrandom2",
             "envManager": "ms-python.python:venv",
             "packageManager": "ms-python.python:pip"
         }
+    ],
+    "terminal.integrated.env.windows": {
+        "PYTHONPATH": "${workspaceFolder}"
+    },
+
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}"
     ]
 }
