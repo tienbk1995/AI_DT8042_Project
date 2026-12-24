@@ -1,4 +1,7 @@
 
+import json
+
+
 class OpponentModel:
     """
     Tracks opponent behaviour and estimates action tendencies
@@ -200,3 +203,21 @@ class OpponentModel:
 
     def reset_all(self):
         self.opponents.clear()
+
+    # --------------------------------------------------
+    # 10. Save/load opponent statistics to/from file
+    # --------------------------------------------------
+    def save_to_file(self, filename):
+        """Save opponent statistics to a JSON file."""
+        with open(filename, "w", encoding="utf-8") as file:
+            json.dump(self.opponents, file, indent=4)
+
+    def load_from_file(self, filename):
+        """Load opponent statistics from a JSON file."""
+        try:
+            with open(filename, "r", encoding="utf-8") as file:
+                self.opponents = json.load(file)
+        except FileNotFoundError:
+            print(f"File {filename} not found.")
+        except json.JSONDecodeError:
+            print(f"Error decoding JSON from {filename}.")

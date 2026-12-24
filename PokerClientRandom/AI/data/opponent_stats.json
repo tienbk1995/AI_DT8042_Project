@@ -1,0 +1,13 @@
+{
+    "Random": {
+        "open": 15,
+        "check": 38,
+        "raise": 16,
+        "call": 17,
+        "fold": 50,
+        "all_in": 9,
+        "draw": 41,
+        "open_opportunities": 53,
+        "facing_bet_opportunities": 92
+    }
+}
