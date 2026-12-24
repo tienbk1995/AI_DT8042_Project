@@ -27,7 +27,9 @@ class pokerGames(object):
         self.playersCurrentBet = 0
 
 '''
-Helper functions to record opponent actions and query player name.
+* Helper functions to record opponent actions and query player name.
+* @param player_name    The name of the player.
+* @param action         The action taken by the player.
 '''
 def record_opponent_action(player_name, action):
     if player_name == POKER_CLIENT_NAME:
@@ -79,6 +81,11 @@ def queryOpenAction(_minimumPotAfterOpen, _playersCurrentBet, _playersRemainingC
         if name != POKER_CLIENT_NAME
     ]
 
+    # Return a default action if no opponents are tracked
+    if not active_opponents:
+        return ClientBase.BettingAnswer.ACTION_CHECK
+
+    # Return the decision from the betting strategy module
     return betting_strategy.decide_open_check_action(
         game_state,
         hand_strength,
@@ -107,7 +114,7 @@ def queryOpenAction(_minimumPotAfterOpen, _playersCurrentBet, _playersRemainingC
 '''
 def queryCallRaiseAction(_maximumBet, _minimumAmountToRaiseTo, _playersCurrentBet, _playersRemainingChips):
     print("Player requested to choose a call/raise action.")
-    # intialize game state
+    # Initialize game state
     game_state = {
         "maximum_bet": _maximumBet,
         "minimum_raise_to": _minimumAmountToRaiseTo,
@@ -126,12 +133,13 @@ def queryCallRaiseAction(_maximumBet, _minimumAmountToRaiseTo, _playersCurrentBe
         if name != POKER_CLIENT_NAME
     ]
 
+    # Return a default action if no opponents are tracked
     if not active_opponents:
         return ClientBase.BettingAnswer.ACTION_CALL \
             if _playersCurrentBet + _playersRemainingChips >= _maximumBet \
             else ClientBase.BettingAnswer.ACTION_FOLD
 
-
+    # Return the decision from the betting strategy module
     return betting_strategy.decide_call_raise_action(
         game_state,
         hand_strength,
@@ -167,6 +175,7 @@ def infoNewRound(_round):
 '''
 def infoGameOver():
     print('The game is over.')
+    # Save the opponent knowledge to a file for learning purposes
     learning_agent.save_knowledge()
     print("Opponent knowledge saved.")
 
@@ -201,6 +210,7 @@ def infoForcedBet(_playerName, _forcedBet):
 '''
 def infoPlayerOpen(_playerName, _openBet):
     print("Player "+ _playerName + " opened, has put "+ _openBet +" chips into the pot.")
+    # Record the action in the opponent model to database
     record_opponent_action(_playerName, "open")
 
 '''
@@ -209,6 +219,7 @@ def infoPlayerOpen(_playerName, _openBet):
 '''
 def infoPlayerCheck(_playerName):
     print("Player "+ _playerName +" checked.")
+    # Record the action in the opponent model to database
     record_opponent_action(_playerName, "check")
 
 '''
@@ -218,6 +229,7 @@ def infoPlayerCheck(_playerName):
 '''
 def infoPlayerRise(_playerName, _amountRaisedTo):
     print("Player "+_playerName +" raised to "+ _amountRaisedTo+ " chips.")
+    # Record the action in the opponent model to database
     record_opponent_action(_playerName, "raise")
 
 '''
@@ -226,6 +238,7 @@ def infoPlayerRise(_playerName, _amountRaisedTo):
 '''
 def infoPlayerCall(_playerName):
     print("Player "+_playerName +" called.")
+    # Record the action in the opponent model to database
     record_opponent_action(_playerName, "call")
 
 '''
@@ -234,6 +247,7 @@ def infoPlayerCall(_playerName):
 '''
 def infoPlayerFold(_playerName):
     print("Player "+ _playerName +" folded.")
+    # Record the action in the opponent model to database
     record_opponent_action(_playerName, "fold")
 
 '''
@@ -243,6 +257,7 @@ def infoPlayerFold(_playerName):
 '''
 def infoPlayerAllIn(_playerName, _allInChipCount):
     print("Player "+_playerName +" goes all-in with a pot of "+_allInChipCount+" chips.")
+    # Record the action in the opponent model to database
     record_opponent_action(_playerName, "all_in")
 
 '''
@@ -252,6 +267,7 @@ def infoPlayerAllIn(_playerName, _allInChipCount):
 '''
 def infoPlayerDraw(_playerName, _cardCount):
     print("Player "+ _playerName + " exchanged "+ _cardCount +" cards.")
+    # Record the action in the opponent model to database
     record_opponent_action(_playerName, "draw")
 
 '''
