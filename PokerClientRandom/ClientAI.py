@@ -16,7 +16,7 @@ CURRENT_HAND = []
 
 # Agent initialization
 opponent_model = OpponentModel()
-learning_agent = LearningAgent()
+learning_agent = LearningAgent("data//opponent_stats.json")
 
 class pokerGames(object):
     def __init__(self):
