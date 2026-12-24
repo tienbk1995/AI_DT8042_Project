@@ -4,6 +4,8 @@ This class models betting strategies in a poker game.
 Input: Game state, Hand strength, and opponent statistics.
 Output: Betting decision ['fold', 'check', 'call', 'raise', 'all_in', 'draw', 'open'] based on the current game state and opponent behavior.
 '''
+import random
+
 import ClientBase
 from . import opponent_model
 
@@ -11,26 +13,26 @@ from . import opponent_model
 # Opening strategy configuration
 OPENING_AGGRESSIVE = {
     "open": 0.65,
-    "check": 0.65
 }
 
 OPENING_PASSIVE = {
     "open": 0.45,
-    "check": 0.45
 }
 
 AGGRESSIVE_OPPONENT = {
-    "call_threshold": 0.65,
-    "raise_threshold": 0.85
+    "call_threshold": 0.60,
+    "raise_threshold": 0.80,
+    "all_in": 0.95
 }
 
 PASSIVE_OPPONENT = {
     "call_threshold": 0.45,
-    "raise_threshold": 0.70
+    "raise_threshold": 0.70,
+    "all_in": 0.95
 }
 
 # Decision-making function
-def decide_call_raise_action(game_state, hand_strength, opponent_model, opponent_name):
+def decide_call_raise_action(game_state={}, hand_strength=0.0, opponent_model=None, opponent_name=None):
     """
     Decide whether to fold, call, or raise.
 
@@ -73,9 +75,11 @@ def decide_call_raise_action(game_state, hand_strength, opponent_model, opponent
     if opponent_aggressive:
         call_threshold = AGGRESSIVE_OPPONENT["call_threshold"]
         raise_threshold = AGGRESSIVE_OPPONENT["raise_threshold"]
+        all_in_threshold = AGGRESSIVE_OPPONENT["all_in"]
     else:
         call_threshold = PASSIVE_OPPONENT["call_threshold"]
         raise_threshold = PASSIVE_OPPONENT["raise_threshold"]
+        all_in_threshold = PASSIVE_OPPONENT["all_in"]
 
     # 5. Check whether calling is affordable
     can_call = total_chips >= maximum_bet
@@ -99,16 +103,22 @@ def decide_call_raise_action(game_state, hand_strength, opponent_model, opponent
 
         return ClientBase.BettingAnswer.ACTION_CALL
 
+    # Cannot afford to call, but hand is strong enough to go all-in
+    if hand_strength >= all_in_threshold and not can_call:
+
+        return ClientBase.BettingAnswer.ACTION_ALL_IN
+
     # Weak hand or insufficient chips
     return ClientBase.BettingAnswer.ACTION_FOLD
 
 
-def decide_open_check_action(game_state, hand_strength, opponent_model, opponent_name):
+
+def decide_open_check_action(game_state={}, hand_strength=0.0, opponent_model=None, opponent_name=None):
     '''
     Decide whether to open or check.
     '''
     # 1. Extract game information
-    minimum_pot_after_open = game_state["minimum_Pot_After_Open"]
+    minimum_pot_after_open = game_state["minimum_pot_after_open"]
     current_bet = game_state["current_bet"]
     remaining_chips = game_state["remaining_chips"]
 
@@ -125,29 +135,27 @@ def decide_open_check_action(game_state, hand_strength, opponent_model, opponent
     # 4. Set decision thresholds
     if opponent_open_frequency:
         open_threshold = OPENING_AGGRESSIVE["open"]
-        check_threshold = OPENING_AGGRESSIVE["check"]
     else:
         open_threshold = OPENING_PASSIVE["open"]
-        check_threshold = OPENING_PASSIVE["check"]
 
     # 5. Check whether opening is affordable
-    can_open = total_chips + 10 >= minimum_pot_after_open
+    can_open = total_chips >= minimum_pot_after_open
+
+    # 6. Check the possible amount to open
+    minimum_to_open = minimum_pot_after_open + random.randint(0, 10)  \
+                        if total_chips + 10 >= minimum_pot_after_open \
+                        else minimum_pot_after_open
 
     # Strong hand: open if possible
     if hand_strength >= open_threshold and can_open:
 
         # Open to the minimum legal amount
-        open_amount = minimum_raise_to
+        open_amount = minimum_to_open
 
         return (
-            ClientBase.BettingAnswer.ACTION_RAISE,
+            ClientBase.BettingAnswer.ACTION_OPEN,
             open_amount
         )
 
-    # Medium/strong hand: check if possible
-    if hand_strength >= check_threshold:
-
-        return ClientBase.BettingAnswer.ACTION_CHECK
-
-    # Weak hand or insufficient chips
-    return ClientBase.BettingAnswer.ACTION_FOLD
+    # Medium/weak hand: check to pass
+    return ClientBase.BettingAnswer.ACTION_CHECK
